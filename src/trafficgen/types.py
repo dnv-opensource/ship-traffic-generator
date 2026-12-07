@@ -654,6 +654,6 @@ class SituationInputJson(BaseModelConfig):
     """
 
     traffic_situations: SituationInput | list[SituationInput]
-    own_ship_static: ShipStatic
-    target_ships_static: list[ShipStatic]
+    own_ship_static: ShipStatic = Field(alias="ownShip")
+    target_ships_static: list[ShipStatic] = Field(alias="targetShips")
     encounter_settings: EncounterSettings

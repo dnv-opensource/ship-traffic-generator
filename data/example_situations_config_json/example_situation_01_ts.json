@@ -36,7 +36,7 @@
             }
         ]
     },
-    "ownShipStatic": {
+    "ownShip": {
         "id": 1,
         "dimensions": {
             "length": 122,
@@ -48,7 +48,7 @@
         "name": "BASTO VI",
         "shipType": "Passenger"
     },
-    "targetShipsStatic": [
+    "targetShips": [
         {
             "id": 2,
             "dimensions": {

@@ -139,8 +139,8 @@ components:
       type: object
       required:
         - trafficSituations
-        - ownShipStatic
-        - targetShipsStatic
+        - ownShip
+        - targetShips
         - encounterSettings
       properties:
         trafficSituations:
@@ -149,9 +149,9 @@ components:
             - type: array
               items:
                 $ref: '#/components/schemas/FreeFormObject'
-        ownShipStatic:
+        ownShip:
           $ref: '#/components/schemas/FreeFormObject'
-        targetShipsStatic:
+        targetShips:
           type: array
           items:
             $ref: '#/components/schemas/FreeFormObject'
