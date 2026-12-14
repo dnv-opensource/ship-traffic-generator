@@ -657,3 +657,15 @@ class SituationInputJson(BaseModelConfig):
     own_ship_static: ShipStatic = Field(alias="ownShip")
     target_ships_static: list[ShipStatic] = Field(alias="targetShips")
     encounter_settings: EncounterSettings
+
+    @field_validator("own_ship_static", mode="before")
+    @classmethod
+    def _default_own_ship_id(cls, value: Any) -> Any:  # noqa: ANN401
+        return {"id": 1, **value} if isinstance(value, dict) else value
+
+    @field_validator("target_ships_static", mode="before")
+    @classmethod
+    def _default_target_ship_ids(cls, value: Any) -> Any:  # noqa: ANN401
+        if not isinstance(value, list):
+            return value
+        return [{"id": i, **ship} if isinstance(ship, dict) else ship for i, ship in enumerate(value, start=2)]
