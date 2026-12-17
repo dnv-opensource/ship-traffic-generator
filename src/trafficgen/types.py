@@ -6,8 +6,11 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
+import random
 from enum import Enum, StrEnum
 from importlib.metadata import PackageNotFoundError, version
+from pathlib import Path
 from typing import Annotated, Any, Self
 
 from pydantic import BaseModel, ConfigDict, field_validator
@@ -26,6 +29,17 @@ def to_camel(string: str) -> str:
     """Return a camel case formated string from snake case string."""
     words = string.split("_")
     return words[0] + "".join(word.capitalize() for word in words[1:])
+
+
+def _default_target_ships() -> list[Any]:
+    folder = Path(__file__).resolve().parents[2] / "data" / "target_ships"
+    files = sorted(folder.glob("*.json"))
+
+    if not files:
+        raise FileNotFoundError(f"No default target ship files found in {folder}")
+
+    count = random.randint(1, min(2, len(files)))
+    return [json.loads(path.read_text(encoding="utf-8")) for path in random.sample(files, count)]
 
 
 class BaseModelConfig(BaseModel):
@@ -655,7 +669,7 @@ class SituationInputJson(BaseModelConfig):
 
     traffic_situations: SituationInput | list[SituationInput]
     own_ship_static: ShipStatic = Field(alias="ownShip")
-    target_ships_static: list[ShipStatic] = Field(alias="targetShips")
+    target_ships_static: list[ShipStatic] = Field(alias="targetShips", default_factory=list, validate_default=True)
     encounter_settings: EncounterSettings
 
     @field_validator("own_ship_static", mode="before")
@@ -665,7 +679,9 @@ class SituationInputJson(BaseModelConfig):
 
     @field_validator("target_ships_static", mode="before")
     @classmethod
-    def _default_target_ship_ids(cls, value: Any) -> Any:  # noqa: ANN401
+    def _default_target_ship_values(cls, value: Any) -> Any:  # noqa: ANN401
         if not isinstance(value, list):
             return value
+        if not value:
+            value = _default_target_ships()
         return [{"id": i, **ship} if isinstance(ship, dict) else ship for i, ship in enumerate(value, start=2)]
